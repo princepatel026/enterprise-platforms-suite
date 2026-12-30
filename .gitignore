@@ -1,0 +1,26 @@
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local SQLite databases / runtime data (auto-created on startup)
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Environment & secrets
+.env
+.env.*
+
+# Standalone non-project HTML diagrams in root
+/ai-data-assistant-how-it-works.html
+/study-raidar-architecture.html
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

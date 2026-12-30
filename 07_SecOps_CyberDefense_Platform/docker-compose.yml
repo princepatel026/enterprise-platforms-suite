@@ -1,0 +1,9 @@
+services:
+  secops:
+    build: .
+    ports:
+      - "8007:8007"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - NEXUS_ENV=production

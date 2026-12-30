@@ -1,0 +1,9 @@
+services:
+  talenthub:
+    build: .
+    ports:
+      - "8009:8009"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - NEXUS_ENV=production

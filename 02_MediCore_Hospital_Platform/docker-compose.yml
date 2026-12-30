@@ -1,0 +1,9 @@
+services:
+  medicore:
+    build: .
+    ports:
+      - "8002:8002"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - NEXUS_ENV=production

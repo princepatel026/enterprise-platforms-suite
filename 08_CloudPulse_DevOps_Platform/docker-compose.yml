@@ -1,0 +1,9 @@
+services:
+  cloudpulse:
+    build: .
+    ports:
+      - "8008:8008"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - NEXUS_ENV=production

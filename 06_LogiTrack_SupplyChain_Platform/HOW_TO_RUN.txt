@@ -1,0 +1,29 @@
+================================================================================
+HOW TO RUN — LogiTrack SupplyChain Platform
+================================================================================
+
+OPTION 1 — One-click (Windows):
+  Double-click start.bat inside 06_LogiTrack_SupplyChain_Platform  Your browser will open http://127.0.0.1:8006 automatically.
+
+OPTION 2 — Run from PowerShell:
+  cd "06_LogiTrack_SupplyChain_Platform"
+  .\start.bat
+
+OPTION 3 — Seed Demo Data & View CLI Stats:
+  $env:PYTHONPATH = (Get-Location).Path
+  ..\.venv\Scripts\python.exe -m app.cli.manage seed
+  ..\.venv\Scripts\python.exe -m app.cli.manage stats
+
+OPTION 4 — Run Automated Tests:
+  $env:PYTHONPATH = (Get-Location).Path
+  ..\.venv\Scripts\python.exe -m pytest -q
+
+OPTION 5 — Run with Docker (optional):
+  docker compose up --build
+
+KEY URLS:
+  - Interactive Web Portal: http://127.0.0.1:8006
+  - Swagger OpenAPI Docs:   http://127.0.0.1:8006/docs
+  - Health Check:           http://127.0.0.1:8006/health
+  - Platform Overview JSON: http://127.0.0.1:8006/api/v1/platform/overview
+================================================================================

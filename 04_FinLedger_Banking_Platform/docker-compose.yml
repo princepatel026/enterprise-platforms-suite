@@ -1,0 +1,9 @@
+services:
+  finledger:
+    build: .
+    ports:
+      - "8004:8004"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - NEXUS_ENV=production

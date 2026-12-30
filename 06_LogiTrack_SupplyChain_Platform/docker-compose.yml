@@ -1,0 +1,9 @@
+services:
+  logitrack:
+    build: .
+    ports:
+      - "8006:8006"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - NEXUS_ENV=production

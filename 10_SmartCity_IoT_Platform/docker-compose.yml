@@ -1,0 +1,9 @@
+services:
+  smartcity:
+    build: .
+    ports:
+      - "8010:8010"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - NEXUS_ENV=production

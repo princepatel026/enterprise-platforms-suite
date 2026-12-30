@@ -1,0 +1,48 @@
+"""Domain unit tests for Artifacts."""
+from __future__ import annotations
+
+import pytest
+
+from app.domain.models.artifacts import ALLOWED_STATUSES, ForensicArtifact
+
+
+def test_artifacts_defaults() -> None:
+    item = ForensicArtifact(name="Sample ForensicArtifact")
+    assert item.id is None
+    assert item.status in ALLOWED_STATUSES
+    assert item.priority == 3
+    assert item.metric_value == 0
+
+
+def test_artifacts_progress_and_target() -> None:
+    item = ForensicArtifact(**{'name': 'Artifacts Record Alpha', 'category': 'forensics', 'status': 'active', 'metric_value': 39, 'secondary_value': 8, 'target_value': 44, 'priority': 3, 'notes': 'Primary operational entry for Artifacts.'})
+    assert 0.0 <= item.progress_percent() <= 100.0
+    assert isinstance(item.is_target_met(), bool)
+    assert item.remaining_to_target() >= 0
+
+
+def test_artifacts_status_transition() -> None:
+    item = ForensicArtifact(**{'name': 'Artifacts Record Alpha', 'category': 'forensics', 'status': 'active', 'metric_value': 39, 'secondary_value': 8, 'target_value': 44, 'priority': 3, 'notes': 'Primary operational entry for Artifacts.'})
+    target_status = ALLOWED_STATUSES[-1]
+    item.transition_status(target_status)
+    assert item.status == target_status
+    with pytest.raises(ValueError):
+        item.transition_status("invalid_status_xyz")
+
+
+def test_artifacts_advance_metric_and_clamp() -> None:
+    item = ForensicArtifact(name="Metric Check", metric_value=5, target_value=10)
+    assert item.advance_metric(3) == 8
+    assert item.advance_metric(-2) == 6
+    with pytest.raises(ValueError):
+        item.advance_metric(-100)
+
+
+def test_artifacts_tags_and_serialization() -> None:
+    item = ForensicArtifact(name="Tagged", tags="alpha, Beta , gamma")
+    assert item.parsed_tags() == ["alpha", "beta", "gamma"]
+    assert item.has_tag("BETA") is True
+    assert item.has_tag("delta") is False
+    data = item.to_dict()
+    assert data["name"] == "Tagged"
+    assert "progress_percent" in data

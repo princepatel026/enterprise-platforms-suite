@@ -1,0 +1,9 @@
+services:
+  edusphere:
+    build: .
+    ports:
+      - "8003:8003"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - NEXUS_ENV=production

@@ -1,0 +1,52 @@
+"""Application service tests for Alerts."""
+from __future__ import annotations
+
+import pytest
+
+from app.application.schemas.notifications import (
+    ShopAlertBulkCreate,
+    ShopAlertCreate,
+    ShopAlertUpdate,
+)
+from app.application.services.notifications import ShopAlertService
+from app.core.database import DatabaseManager
+from app.core.events import EventBus
+from app.core.exceptions import NotFoundError, ValidationError
+from app.infrastructure.repositories.notifications import SQLiteShopAlertRepository
+
+
+def _make_service(tmp_path) -> tuple[ShopAlertService, EventBus]:
+    repo = SQLiteShopAlertRepository(DatabaseManager(tmp_path / "notifications_svc.db"))
+    bus = EventBus()
+    return ShopAlertService(repo=repo, event_bus=bus), bus
+
+
+def test_notifications_service_lifecycle_and_events(tmp_path) -> None:
+    svc, bus = _make_service(tmp_path)
+    created = svc.create(ShopAlertCreate(**{'name': 'Alerts Record Alpha', 'category': 'platform', 'status': 'active', 'metric_value': 87, 'secondary_value': 4, 'target_value': 92, 'priority': 2, 'notes': 'Primary operational entry for Alerts.'}))
+    assert created.id is not None
+    updated = svc.update(created.id, ShopAlertUpdate(notes="updated note"))
+    assert updated.notes == "updated note"
+    advanced = svc.advance_metric(created.id, 5)
+    assert advanced.metric_value == created.metric_value + 5
+    svc.transition_status(created.id, 'completed')
+    svc.delete(created.id)
+    assert len(bus.recent(10)) >= 4
+
+
+def test_notifications_service_validation_and_errors(tmp_path) -> None:
+    svc, _ = _make_service(tmp_path)
+    with pytest.raises(NotFoundError):
+        svc.get(999)
+    with pytest.raises(ValidationError):
+        svc.create(ShopAlertCreate(name="Bad", status="not_allowed"))
+    with pytest.raises(ValidationError):
+        svc.list_page(sort_by="drop_table")
+    batch = svc.bulk_create(
+        ShopAlertBulkCreate(items=[ShopAlertCreate(**{'name': 'Alerts Record Alpha', 'category': 'platform', 'status': 'active', 'metric_value': 87, 'secondary_value': 4, 'target_value': 92, 'priority': 2, 'notes': 'Primary operational entry for Alerts.'}), ShopAlertCreate(**{'name': 'Alerts Record Beta', 'category': 'operations', 'status': 'planned', 'metric_value': 41, 'secondary_value': 1, 'target_value': 51, 'priority': 4, 'notes': 'Secondary baseline record for Alerts.'})])
+    )
+    assert len(batch) == 2
+    items, meta = svc.list_page(page=1, page_size=1)
+    assert len(items) == 1
+    assert meta.total_items == 2
+    assert meta.has_next is True
